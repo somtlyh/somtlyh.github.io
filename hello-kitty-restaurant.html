@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelloKitty主题餐厅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: #fff5f7;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, #ff9eb5, #ff6b9c);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            color: white;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            margin-left: 15px;
+        }
+        
+        .kitty-icon {
+            width: 80px;
+            height: 80px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .kitty-icon::before {
+            content: "";
+            width: 40px;
+            height: 40px;
+            background-color: #ff6b9c;
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+        }
+        
+        .kitty-icon::after {
+            content: "";
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 15px;
+            left: 25px;
+        }
+        
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #ff3366;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        
+        /* 导航样式 */
+        nav {
+            background-color: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .category-tabs {
+            display: flex;
+            justify-content: space-around;
+            list-style: none;
+        }
+        
+        .category-tabs li {
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .category-tabs li.active {
+            background-color: #ff9eb5;
+            color: white;
+        }
+        
+        /* 菜单样式 */
+        .menu-section {
+            display: none;
+        }
+        
+        .menu-section.active {
+            display: block;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .menu-item {
+            background-color: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .item-image {
+            height: 180px;
+            background-color: #ffe6ee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .item-image::before {
+            content: "🍰";
+            font-size: 4rem;
+        }
+        
+        .item-details {
+            padding: 20px;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff3366;
+        }
+        
+        .item-price {
+            font-weight: bold;
+            color: #ff6b9c;
+        }
+        
+        .item-description {
+            color: #777;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .add-to-cart {
+            background-color: #ff9eb5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        .add-to-cart:hover {
+            background-color: #ff6b9c;
+        }
+        
+        /* 购物车样式 */
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .cart-content {
+            background-color: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ffe6ee;
+            padding-bottom: 15px;
+        }
+        
+        .cart-title {
+            font-size: 1.5rem;
+            color: #ff3366;
+        }
+        
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .cart-items {
+            margin-bottom: 20px;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .item-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .item-quantity {
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+        }
+        
+        .quantity-btn {
+            background-color: #ffe6ee;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .remove-item {
+            background: none;
+            border: none;
+            color: #ff6b9c;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 20px 0;
+            padding-top: 15px;
+            border-top: 2px solid #ffe6ee;
+        }
+        
+        .checkout-btn {
+            background-color: #ff3366;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background-color: #e62e5c;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+            }
+            
+            .category-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .category-tabs li {
+                margin: 5px;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="kitty-icon"></div>
+                    <h1>HelloKitty主题餐厅</h1>
+                </div>
+                <div class="cart-icon" id="cartIcon">
+                    🛒
+                    <div class="cart-count" id="cartCount">0</div>
+                </div>
+            </div>
+        </header>
+        
+        <nav>
+            <ul class="category-tabs">
+                <li class="active" data-category="desserts">甜品</li>
+                <li data-category="drinks">饮品</li>
+                <li data-category="main">主食</li>
+                <li data-category="snacks">小吃</li>
+            </ul>
+        </nav>
+        
+        <main>
+            <section class="menu-section active" id="desserts">
+                <h2>甜品系列</h2>
+                <div class="menu-grid">
+                    <!-- 甜品项目将通过JavaScript动态生成 -->
+                </div>
+            </section>
+            
+            <section class="menu-section" id="drinks">
+                <h2>饮品系列</h2>
+                <div class="menu-grid">
+                    <!-- 饮品项目将通过JavaScript动态生成 -->
+                </div>
+            </section>
+            
+            <section class="menu-section" id="main">
+                <h2>主食系列</h2>
+                <div class="menu-grid">
+                    <!-- 主食项目将通过JavaScript动态生成 -->
+                </div>
+            </section>
+            
+            <section class="menu-section" id="snacks">
+                <h2>小吃系列</h2>
+                <div class="menu-grid">
+                    <!-- 小吃项目将通过JavaScript动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- 购物车模态框 -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2 class="cart-title">我的购物车</h2>
+                <button class="close-cart" id="closeCart">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <!-- 购物车项目将通过JavaScript动态生成 -->
+            </div>
+            <div class="cart-total">
+                <span>总计:</span>
+                <span id="cartTotal">¥0.00</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn">立即下单</button>
+        </div>
+    </div>
+
+    <script>
+        // 菜单数据
+        const menuData = {
+            desserts: [
+                { id: 1, name: "Kitty草莓蛋糕", price: 38, description: "新鲜草莓搭配松软蛋糕，Kitty造型装饰" },
+                { id: 2, name: "蝴蝶结马卡龙", price: 28, description: "粉色蝴蝶结造型，外酥内软" },
+                { id: 3, name: "Kitty巧克力慕斯", price: 32, description: "浓郁巧克力风味，Kitty造型设计" },
+                { id: 4, name: "草莓奶油泡芙", price: 25, description: "酥脆泡芙搭配新鲜草莓奶油" },
+                { id: 5, name: "Kitty冰淇淋", price: 22, description: "香草口味，Kitty造型装饰" },
+                { id: 6, name: "彩虹布丁", price: 18, description: "多层彩色布丁，口感细腻" }
+            ],
+            drinks: [
+                { id: 7, name: "Kitty草莓奶昔", price: 28, description: "新鲜草莓与牛奶的完美融合" },
+                { id: 8, name: "粉色梦幻拿铁", price: 32, description: "特调粉色拿铁，Kitty拉花" },
+                { id: 9, name: "蜜桃乌龙茶", price: 22, description: "清新蜜桃与乌龙茶的搭配" },
+                { id: 10, name: "Kitty珍珠奶茶", price: 26, description: "经典奶茶，Kitty造型珍珠" },
+                { id: 11, name: "夏日水果茶", price: 30, description: "多种新鲜水果，清爽解渴" },
+                { id: 12, name: "巧克力热可可", price: 24, description: "浓郁巧克力，冬日暖心饮品" }
+            ],
+            main: [
+                { id: 13, name: "Kitty造型咖喱饭", price: 45, description: "日式咖喱，Kitty造型米饭" },
+                { id: 14, name: "蝴蝶结意面", price: 42, description: "粉色蝴蝶结造型意面" },
+                { id: 15, name: "Kitty汉堡套餐", price: 48, description: "特制汉堡，Kitty造型面包" },
+                { id: 16, name: "彩虹寿司拼盘", price: 58, description: "多种口味，色彩缤纷" },
+                { id: 17, name: "Kitty披萨", price: 52, description: "芝士丰富，Kitty造型设计" },
+                { id: 18, name: "奶油蘑菇意面", price: 38, description: "浓郁奶油酱汁，口感丰富" }
+            ],
+            snacks: [
+                { id: 19, name: "Kitty造型饼干", price: 20, description: "多种口味，可爱造型" },
+                { id: 20, name: "蝴蝶结薯条", price: 18, description: "酥脆薯条，蝴蝶结造型" },
+                { id: 21, name: "芝士爆米花", price: 15, description: "浓郁芝士风味" },
+                { id: 22, name: "水果沙拉", price: 25, description: "多种新鲜水果，健康美味" },
+                { id: 23, name: "Kitty饭团", price: 22, description: "日式饭团，Kitty造型" },
+                { id: 24, name: "迷你三明治", price: 28, description: "多种口味，精致小巧" }
+            ]
+        };
+
+        // 购物车数据
+        let cart = [];
+        
+        // DOM元素
+        const categoryTabs = document.querySelectorAll('.category-tabs li');
+        const menuSections = document.querySelectorAll('.menu-section');
+        const cartIcon = document.getElementById('cartIcon');
+        const cartModal = document.getElementById('cartModal');
+        const closeCart = document.getElementById('closeCart');
+        const cartItems = document.getElementById('cartItems');
+        const cartCount = document.getElementById('cartCount');
+        const cartTotal = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        
+        // 初始化菜单
+        function initMenu() {
+            for (const category in menuData) {
+                const menuGrid = document.querySelector(`#${category} .menu-grid`);
+                menuData[category].forEach(item => {
+                    const menuItem = document.createElement('div');
+                    menuItem.className = 'menu-item';
+                    menuItem.innerHTML = `
+                        <div class="item-image"></div>
+                        <div class="item-details">
+                            <div class="item-header">
+                                <h3 class="item-name">${item.name}</h3>
+                                <span class="item-price">¥${item.price}</span>
+                            </div>
+                            <p class="item-description">${item.description}</p>
+                            <button class="add-to-cart" data-id="${item.id}">加入购物车</button>
+                        </div>
+                    `;
+                    menuGrid.appendChild(menuItem);
+                });
+            }
+            
+            // 添加加入购物车事件监听
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', addToCart);
+            });
+        }
+        
+        // 添加商品到购物车
+        function addToCart(e) {
+            const itemId = parseInt(e.target.getAttribute('data-id'));
+            let item = null;
+            
+            // 在所有类别中查找商品
+            for (const category in menuData) {
+                const found = menuData[category].find(i => i.id === itemId);
+                if (found) {
+                    item = found;
+                    break;
+                }
+            }
+            
+            if (item) {
+                // 检查商品是否已在购物车中
+                const existingItem = cart.find(i => i.id === itemId);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        ...item,
+                        quantity: 1
+                    });
+                }
+                
+                updateCart();
+                
+                // 显示添加成功提示
+                alert(`已成功添加 ${item.name} 到购物车！`);
+            }
+        }
+        
+        // 更新购物车
+        function updateCart() {
+            // 更新购物车数量
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // 更新购物车内容
+            cartItems.innerHTML = '';
+            let totalPrice = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="item-info">
+                        <span class="item-name">${item.name}</span>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="quantity-btn decrease" data-id="${item.id}">-</button>
+                        <span class="item-quantity">${item.quantity}</span>
+                        <button class="quantity-btn increase" data-id="${item.id}">+</button>
+                        <button class="remove-item" data-id="${item.id}">删除</button>
+                    </div>
+                    <div class="item-price">¥${itemTotal.toFixed(2)}</div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+            
+            // 更新总价
+            cartTotal.textContent = `¥${totalPrice.toFixed(2)}`;
+            
+            // 添加数量控制事件监听
+            document.querySelectorAll('.quantity-btn.increase').forEach(button => {
+                button.addEventListener('click', increaseQuantity);
+            });
+            
+            document.querySelectorAll('.quantity-btn.decrease').forEach(button => {
+                button.addEventListener('click', decreaseQuantity);
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', removeItem);
+            });
+        }
+        
+        // 增加商品数量
+        function increaseQuantity(e) {
+            const itemId = parseInt(e.target.getAttribute('data-id'));
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                item.quantity += 1;
+                updateCart();
+            }
+        }
+        
+        // 减少商品数量
+        function decreaseQuantity(e) {
+            const itemId = parseInt(e.target.getAttribute('data-id'));
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                if (item.quantity > 1) {
+                    item.quantity -= 1;
+                } else {
+                    cart = cart.filter(i => i.id !== itemId);
+                }
+                updateCart();
+            }
+        }
+        
+        // 删除商品
+        function removeItem(e) {
+            const itemId = parseInt(e.target.getAttribute('data-id'));
+            cart = cart.filter(i => i.id !== itemId);
+            updateCart();
+        }
+        
+        // 切换菜单类别
+        function switchCategory(e) {
+            const category = e.target.getAttribute('data-category');
+            
+            // 更新标签状态
+            categoryTabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            e.target.classList.add('active');
+            
+            // 更新菜单显示
+            menuSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(category).classList.add('active');
+        }
+        
+        // 初始化
+        function init() {
+            initMenu();
+            
+            // 添加事件监听
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', switchCategory);
+            });
+            
+            cartIcon.addEventListener('click', () => {
+                cartModal.style.display = 'flex';
+            });
+            
+            closeCart.addEventListener('click', () => {
+                cartModal.style.display = 'none';
+            });
+            
+            checkoutBtn.addEventListener('click', () => {
+                if (cart.length === 0) {
+                    alert('购物车为空，请先添加商品！');
+                } else {
+                    alert('下单成功！感谢您的光临！');
+                    cart = [];
+                    updateCart();
+                    cartModal.style.display = 'none';
+                }
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', (e) => {
+                if (e.target === cartModal) {
+                    cartModal.style.display = 'none';
+                }
+            });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
